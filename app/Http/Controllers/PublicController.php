@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Post;
 
 class PublicController extends Controller
 {
     public function index()
     {
-        return view('welcome');
+        $posts = Post::paginate(20);
+
+        return view('welcome', compact('posts'));
     }
     public function buttons()
     {

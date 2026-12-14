@@ -1,109 +1,99 @@
 # Blog
 
-A Laravel 13 blog application with a MariaDB database and Vite-powered frontend.
+Follow these 11 steps to run the Laravel blog on your computer.
 
-## Requirements
+## 1. Install VS Code and Git
 
-- PHP 8.3 or newer, with `pdo_mysql` enabled
-- Composer
-- Node.js and npm, or Bun
-- Docker with the Compose plugin (for the included MariaDB service)
-- Git
+Download and run the installers for your operating system. Then open PowerShell on Windows or Terminal on macOS or Linux. [VS Code](https://code.visualstudio.com/download) · [Git](https://git-scm.com/install/)
 
-## Install prerequisites
-
-On Ubuntu or Debian, install Git, Composer, and Docker with Compose:
+## 2. Clone the project
 
 ```sh
-sudo apt update
-sudo apt install -y git curl unzip composer docker.io docker-compose-v2
+git clone https://github.com/MustLuikH7/learnlaravel.git blog
+cd blog
 ```
 
-Install PHP 8.3 or newer with the official PHP installer:
+Open the `blog` folder in VS Code. Use **Terminal → New Terminal** to run the rest of the commands from that folder.
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux)"
-```
+## 3. Install PHP and Composer
 
-Close and reopen the terminal after installation. Check that PHP has the MariaDB/MySQL PDO driver:
+Choose your operating system in the Laravel installation guide and run its PHP 8.5 installer. It installs Composer too. Reopen your terminal and check both versions. [Laravel installation guide](https://laravel.com/docs/13.x/installation#installing-php)
 
 ```sh
 php -v
 composer -V
-php -m | grep -i pdo_mysql
-docker compose version
 ```
 
-If `pdo_mysql` is not listed, enable/install that extension for your PHP installation before continuing. Install Bun (optional; use npm instead if preferred):
+## 4. Enable PHP extensions
+
+Find your active `php.ini` file and list the enabled extensions.
 
 ```sh
-curl -fsSL https://bun.com/install | bash
+php --ini
+php -m
 ```
 
-For macOS and Windows, install PHP and Laravel tools with the matching command from [php.new](https://php.new/), and install Docker Desktop for MariaDB. Bun's official install commands are documented at [bun.sh](https://bun.sh/docs/installation).
+Check for `pdo_mysql` (MariaDB), `curl`, `fileinfo`, `mbstring` and `openssl`. If one is missing, open the **Loaded Configuration File** from the first command and remove the leading `;` from its extension line. For example:
 
-## Local setup
+```ini
+extension=pdo_mysql
+```
 
-Run these commands from the project directory after cloning the repository:
+If you installed PHP through a Linux package manager, install the matching extension package. Run these checks again after saving. Look for `mysql` under **PDO drivers**. Composer checks the remaining project requirements.
+
+```sh
+php --ri PDO
+composer check-platform-reqs --lock
+```
+
+## 5. Install Node.js and Bun
+
+Install Node.js 24 LTS for Vite. Then follow the Bun installation instructions for your operating system. [Node.js download](https://nodejs.org/en/download) · [Bun installation](https://bun.com/docs/installation)
+
+## 6. Install Docker
+
+Install and start Docker Desktop. It includes Docker Compose, which runs the blog's MariaDB database. [Docker installation](https://docs.docker.com/compose/install/)
+
+## 7. Install dependencies
 
 ```sh
 composer install
-cp .env.example .env
+bun install
 ```
 
-Start MariaDB using the included Compose file. It publishes the database on port `33062`:
+## 8. Create the settings file and app key
+
+Copy the example settings to `.env`. These commands work in PowerShell, macOS Terminal and Linux shells.
+
+```sh
+cp .env.example .env
+php artisan key:generate
+```
+
+## 9. Start the database
+
+Docker creates the `blog` database on its first start. The settings in `.env` already match.
 
 ```sh
 docker compose up -d db
 ```
 
-The example environment is already configured for this database (`blog`, user `root`, password `example`). Generate the application key and create the database tables and starter post:
+## 10. Create the tables
 
 ```sh
-php artisan key:generate
-php artisan migrate --seed
+php artisan migrate
 ```
 
-Install frontend dependencies and compile the assets. Use one package manager:
+If the connection is refused on the first run, give MariaDB a few seconds to start and retry. To see posts and try pagination, load the sample data once.
 
 ```sh
-npm install
-npm run build
+php artisan db:seed
 ```
 
-Or, with Bun:
+## 11. Run the blog
 
 ```sh
-bun install
-bun run build
+composer run dev
 ```
 
-## Run the application
-
-Open two terminals in the project directory. Start Laravel in the first:
-
-```sh
-php artisan serve
-```
-
-Start Vite in the second so frontend changes are rebuilt during development:
-
-```sh
-npm run dev
-```
-
-With Bun, use `bun run dev` instead. Visit <http://localhost:8000>.
-
-To stop the database when you are done:
-
-```sh
-docker compose down
-```
-
-## Useful commands
-
-```sh
-php artisan migrate          # Apply new migrations
-php artisan migrate:fresh --seed  # Recreate tables and seed sample data (deletes existing data)
-php artisan test             # Run the test suite
-```
+Open the [blog at localhost:8000](http://localhost:8000). Keep the terminal open while using the blog. Press **Ctrl+C** to stop it.
